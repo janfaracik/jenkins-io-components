@@ -1,244 +1,184 @@
-a:focus-visible {
-  outline: 2px solid hsl(212, 100%, 5%);
-}
+:host {
+  --jio-navbar-color: var(--color, CanvasText);
+  --jio-navbar-background: var(--background, Canvas);
+  --jio-navbar-shadow: var(--control-shadow, 0 2px 2px color-mix(in srgb, black 2%, transparent));
 
-.navbar-toggler {
-  background-color: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 0.25rem;
-  color: rgba(255, 255, 255, 0.5);
-  display: none;
-  font-size: 1.25rem;
-  line-height: 1;
-  margin-left: auto;
-}
-
-.nav {
-  flex-wrap: wrap;
-}
-
-[type='button']:not(:disabled),
-[type='reset']:not(:disabled),
-[type='submit']:not(:disabled),
-button:not(:disabled) {
-  cursor: pointer;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: block;
 }
 
 .navbar {
-  align-items: center;
-  background: #212529;
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 0.875rem;
-  justify-content: space-between;
-  padding: 0.5rem 0;
-  padding: 0.5rem 1rem;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: max(min(85vw, 1600px), 1020px);
+  margin-inline: auto;
+  padding: 1rem;
 }
 
-@media(prefers-color-scheme: dark) {
-  .navbar[data-theme="auto"] {
-    background-color: #000;
+/* Blurred backdrop that fades in over the first 100px of scroll */
+.navbar::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--jio-navbar-backdrop-overhang, 0px));
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  width: 100vw;
+  z-index: -1;
+
+  backdrop-filter: blur(30px);
+  opacity: 0;
+  background: color-mix(in srgb, var(--jio-navbar-background) 65%, transparent);
+  box-shadow: var(--jio-navbar-shadow);
+
+  animation-name: navbar-backdrop-in;
+  animation-duration: 1s; /* ignored for scroll timelines, but required */
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  animation-timeline: scroll(root block);
+  animation-range: 0px 100px;
+}
+
+@keyframes navbar-backdrop-in {
+  to {
+    opacity: 1;
   }
 }
 
-.navbar[data-theme="dark"] {
-   background-color: #000;
+.navbar-brand {
+  display: flex;
+  align-items: stretch;
+  justify-content: start;
+  width: 150px;
 }
 
 .navbar-brand a,
 .navbar-brand ::slotted(a) {
-  color: #fff;
-  display: inline-block;
-
-  /* FIXME - should this stay generic fonts? */
-  font-family: Georgia, Times, "Times New Roman", serif;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: inherit;
-  margin-right: 1rem;
-  padding: 0.3125rem 0;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.collapse {
+  display: flex;
   align-items: center;
-  display: flex;
-  flex-basis: auto;
-  flex-direction: row;
-  flex-grow: 1;
-  justify-content: space-between;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.nav-item {
-  cursor: pointer;
-}
-
-.dropdown {
-  position: relative;
-}
-
-.navbar-nav {
-  display: flex;
-  flex-flow: row wrap;
-  justify-content: space-between;
-  list-style: none;
-  margin-bottom: 0;
-  margin-top: 0;
-  padding-left: 0;
-}
-
-.nav-link.dropdown-toggle {
-  background-color: transparent;
-  border: 0;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  margin: 0 auto;
-}
-
-.nav-link.dropdown-toggle:hover {
-  text-decoration: underline;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-button.nav-link {
-  background: #f9f9f9;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  box-shadow: 0 2px 4px -3px rgb(0 0 0 / 25%);
-}
-
-/* FIXME - move to jio-navbar-link */
-.nav-link {
-  color: rgba(255, 255, 255, 0.55);
-  display: block;
-  padding: 0.5em 0.5rem;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: Georgia, Times, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--jio-navbar-color);
   text-decoration: none;
-  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out,
-    border-color 0.15s ease-in-out;
 }
 
-.dropdown-toggle {
-  white-space: nowrap;
+/*
+ * The logo pops in once the page has scrolled a full screen. It's portrait (226 × 312),
+ * so it's sized by height and slides in by its width plus the gap.
+ */
+.navbar-brand img {
+  --logo-width: calc(2.25rem * 226 / 312);
+
+  width: var(--logo-width);
+  height: 2.25rem;
+  margin-left: calc(-1 * (var(--logo-width) + 0.5rem));
+  translate: var(--logo-width) 0;
+  opacity: 0;
+  transform: scale(0);
+  will-change: transform;
+
+  animation: navbar-logo-in 1s linear both;
+  animation-timeline: scroll(root block);
+  animation-range: 100vh 101vh;
 }
 
-.dropdown-menu {
-  background-clip: padding-box;
-  background-color: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.175);
-  border-radius: 0.375em;
-  color: #212529;
-  display: none;
-  list-style: none;
-  margin: 0;
-  min-width: 10rem;
-  padding: 0.5em 0;
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: left;
-  z-index: 1000;
-}
-
-.dropdown-menu.show {
-  display: block;
-}
-
-.navbar.dropdown-menu {
-  font-size: 0.875rem;
-  max-height: 80vh;
-  overflow-y: auto;
-}
-
-.download-btn {
-  font-size: 0.875rem;
-  margin-left: 8px;
-}
-
-.download-btn a {
-  background-color: transparent;
-  border: 1px solid #6c757d;
-  border-radius: 0.375px;
-  cursor: pointer;
-  line-height: 1.5em;
-  text-align: center;
-  user-select: none;
-  vertical-align: middle;
-}
-
-.dropdown-toggle::after {
-  border-bottom: 0;
-  border-left: 0.3em solid transparent;
-  border-right: 0.3em solid transparent;
-  border-top: 0.3em solid;
-  content: '';
-  display: inline-block;
-  margin-left: 0.255em;
-  vertical-align: 0.255em;
-}
-
-@media (min-width: 1313px) {
-  .mr-auto {
-    margin-right: auto;
+@keyframes navbar-logo-in {
+  from {
+    transform: scale(0);
   }
 
-  .ml-auto {
-    margin-left: auto;
-  }
-}
-
-@media (max-width: 1313px) {
-  .navbar-toggler {
-    display: block;
+  to {
+    transform: scale(1);
+    translate: 0;
+    opacity: 1;
     margin-left: 0;
-    order: 4;
-  }
-
-  jio-searchbox {
-    margin-left: auto;
-    margin-right: 10px;
-    order: 3;
-  }
-
-  .navbar-menu {
-    order: 5;
-  }
-
-  .navbar {
-    align-items: normal;
-  }
-
-  .navbar-nav {
-    width: 100%;
-  }
-
-  .collapse {
-    flex-basis: 100%;
-    flex-direction: column;
-    list-style: none;
-    margin-bottom: 0;
-    padding-left: 0;
-  }
-
-  .collapse:not(.show) {
-    display: none;
-  }
-
-  .collapse .navbar-nav {
-    flex-direction: column;
-  }
-
-  .navbar-nav .dropdown-menu {
-    position: absolute;
   }
 }
 
-.divider {
-  border-left: 1px solid #fff;
+.navbar-links {
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 0.1875rem;
+}
+
+.navbar-links a,
+.navbar-links button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.375rem;
+  padding-inline: 1rem;
+  border: none;
+  border-radius: 100px;
+  appearance: none;
+  background: none;
+  color: var(--jio-navbar-color);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+/* Pill that grows in behind a link on hover or keyboard focus */
+.navbar-links a::before,
+.navbar-links button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 5%, transparent), var(--jio-navbar-shadow);
+  opacity: 0;
+  scale: 0.85;
+  transition: 0.2s ease;
+}
+
+.navbar-links a:hover::before,
+.navbar-links button:hover::before,
+.navbar-links a:focus-visible::before,
+.navbar-links button:focus-visible::before {
+  opacity: 1;
+  scale: 1;
+}
+
+.navbar-links a:focus-visible,
+.navbar-links button:focus-visible {
+  outline: 2px solid var(--jio-navbar-color);
+  outline-offset: 2px;
+}
+
+.navbar-search {
+  --ionicon-stroke-width: 55px;
+
+  aspect-ratio: 1;
+  padding-inline: 0 !important;
+  font-size: 1rem !important;
+}
+
+/* Only its dialog is used; the search button above opens it */
+jio-searchbox {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

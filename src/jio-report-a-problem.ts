@@ -11,7 +11,7 @@ export class ReportAProblem extends LitElement {
   static override styles = [
     ionIconText,
     css`
-      ion-icon { color: #FFA91B; }
+      ion-icon { color: var(--jio-icon-color, #FFA91B); }
 
       a {
         display: flex;

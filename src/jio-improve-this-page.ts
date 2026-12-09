@@ -9,7 +9,7 @@ export class ImproveThisPage extends LitElement {
   static override styles = [
     ionIconText,
     css`
-      ion-icon { color: black; }
+      ion-icon { color: var(--jio-icon-color, black); }
 
       a {
         display: flex;

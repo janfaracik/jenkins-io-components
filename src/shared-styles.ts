@@ -31,9 +31,9 @@ export const ionIconText = css`
     }
 
     ion-icon {
-      color: black;
-      width: 22px;
-      height: 22px;
+      color: var(--jio-icon-color, black);
+      width: var(--jio-icon-size, 22px);
+      height: var(--jio-icon-size, 22px);
       vertical-align: middle;
     }
 `;

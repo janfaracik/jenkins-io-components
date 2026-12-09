@@ -1,7 +1,5 @@
 import {expect} from 'storybook/test';
 import {StoryObj, Meta} from '@storybook/web-components-vite';
-import {MINIMAL_VIEWPORTS} from 'storybook/viewport';
-import {within, waitFor, userEvent} from 'storybook/test';
 
 import {deepQuerySelectorAll} from "shadow-dom-testing-library";
 import {html} from 'lit';
@@ -18,8 +16,6 @@ export default {
   },
   argTypes: {
     showSearchBox: {control: {type: 'boolean'}, },
-    visibleMenu: {table: {disable: true}},
-    menuToggled: {table: {disable: true}},
     theme: {control: 'select', options: ['light', 'dark', 'auto']},
   }
 } as Meta;
@@ -40,58 +36,13 @@ export const AllLinksExternal: StoryObj<Navbar> = {
 
 export const SamePropertyActiveLink: StoryObj<Navbar> = {
   render,
-  name: "Active link inside dropdown",
-  args: {
-    property: 'https://www.jenkins.io',
-    locationPathname: '/projects/gsoc/'
-  },
-  play: async ({canvasElement}) => {
-    const wc = canvasElement.querySelector("jio-navbar") as Navbar;
-    const root = await waitFor(() => (wc.shadowRoot as ShadowRoot).firstElementChild as HTMLElement, {
-      timeout: 5000
-    });
-
-    const screen = within(root);
-
-    const aboutDropdown = await screen.findByText('Subprojects');
-    userEvent.click(aboutDropdown);
-
-    expect(deepQuerySelectorAll(canvasElement, '.active')).toHaveLength(1);
-  }
-};
-
-export const SamePropertyActiveToplevelLink: StoryObj<Navbar> = {
-  render,
-  name: "Active link outside dropdown",
+  name: "Active link",
   args: {
     property: 'https://www.jenkins.io',
     locationPathname: '/blog/'
   },
   play: async ({canvasElement}) => {
-    expect(deepQuerySelectorAll(canvasElement, '.active')).toHaveLength(1);
-  }
-};
-
-// TODO - maybe header navitems shouldn't have active links?
-export const SamePropertyActiveHeader: StoryObj<Navbar> = {
-  render,
-  name: "Active link - Header navitem",
-  args: {
-    property: 'https://www.jenkins.io',
-    locationPathname: '/solutions/'
-  },
-  play: async ({canvasElement}) => {
-    const wc = canvasElement.querySelector("jio-navbar") as Navbar;
-    const root = await waitFor(() => (wc.shadowRoot as ShadowRoot).firstElementChild as HTMLElement, {
-      timeout: 5000
-    });
-
-    const screen = within(root);
-
-    const aboutDropdown = await screen.findByText('Documentation');
-    userEvent.click(aboutDropdown);
-
-    expect(deepQuerySelectorAll(canvasElement, '.active')).toHaveLength(1);
+    expect(deepQuerySelectorAll(canvasElement, '[aria-current="page"]')).toHaveLength(1);
   }
 };
 
@@ -122,32 +73,13 @@ export const SearchboxEnabled: StoryObj<Navbar> = {
   }
 };
 
-export const SearchboxOpen: StoryObj<Navbar> = {
+export const SearchButton: StoryObj<Navbar> = {
   args: {
     showSearchBox: true,
   },
   play: async ({canvasElement}) => {
     const wc = canvasElement.querySelector('jio-navbar') as Navbar;
 
-    expect(wc.shadowRoot.querySelector('jio-searchbox')).toBeVisible();
-  }
-};
-
-export const MobileSearchBox: StoryObj<Navbar> = {
-  args: {
-    showSearchBox: true,
-  },
-  parameters: {
-    viewport: {
-      viewports: MINIMAL_VIEWPORTS,
-      defaultViewport: 'mobile2',
-    },
-  },
-  play: async ({canvasElement}) => {
-    const wc = canvasElement.querySelector('jio-navbar') as Navbar;
-
-    userEvent.click(wc.shadowRoot.querySelector('.navbar-toggler')); // open navbar
-
-    expect(wc.shadowRoot.querySelector('jio-searchbox')).toBeVisible();
+    expect(wc.shadowRoot.querySelector('.navbar-search')).toBeVisible();
   }
 };
