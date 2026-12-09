@@ -21,29 +21,41 @@
   width: 100%;
   max-width: max(min(85vw, 1600px), 1020px);
   margin-inline: auto;
-  padding: 1rem;
+  padding: 0.8125rem 1rem;
 }
 
-/* Blurred backdrop that fades in over the first 100px of scroll */
-.navbar::before {
-  content: "";
+/* Blurred backdrop with a hairline underneath */
+.navbar-backdrop {
   position: absolute;
   top: calc(-1 * var(--jio-navbar-backdrop-overhang, 0px));
+  bottom: 1px;
   left: 50%;
-  bottom: 0;
   translate: -50% 0;
   width: 100vw;
   z-index: -1;
+  pointer-events: none;
 
-  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  background: color-mix(in srgb, var(--jio-navbar-background) 90%, transparent);
+}
+
+/* The hairline sits just below the backdrop, so neither its fill nor its blur is behind it */
+.navbar-backdrop::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--jio-navbar-color) 10%, transparent);
+}
+
+/* With transparent-at-top, the backdrop fades in over the first 100px of scroll */
+.navbar--transparent-at-top .navbar-backdrop {
   opacity: 0;
-  background: color-mix(in srgb, var(--jio-navbar-background) 65%, transparent);
-  box-shadow: var(--jio-navbar-shadow);
 
-  animation-name: navbar-backdrop-in;
-  animation-duration: 1s; /* ignored for scroll timelines, but required */
-  animation-timing-function: linear;
-  animation-fill-mode: both;
+  animation: navbar-backdrop-in 1s linear both;
   animation-timeline: scroll(root block);
   animation-range: 0px 100px;
 }
@@ -55,6 +67,8 @@
 }
 
 .navbar-brand {
+  --logo-gap: calc(0.5rem + 2px);
+
   display: flex;
   align-items: stretch;
   justify-content: start;
@@ -66,7 +80,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--logo-gap);
   font-family: Georgia, Times, "Times New Roman", serif;
   font-size: 18px;
   font-weight: 600;
@@ -74,36 +88,36 @@
   text-decoration: none;
 }
 
-/*
- * The logo pops in once the page has scrolled a full screen. It's portrait (226 × 312),
- * so it's sized by height and slides in by its width plus the gap.
- */
+/* The logo is portrait (226 × 312), so it's sized by height */
 .navbar-brand img {
-  --logo-width: calc(2.25rem * 226 / 312);
+  --logo-height: calc(2.25rem - 2px);
+  --logo-width: calc(var(--logo-height) * 226 / 312);
 
   width: var(--logo-width);
-  height: 2.25rem;
-  margin-left: calc(-1 * (var(--logo-width) + 0.5rem));
-  translate: var(--logo-width) 0;
-  opacity: 0;
-  transform: scale(0);
-  will-change: transform;
-
-  animation: navbar-logo-in 1s linear both;
-  animation-timeline: scroll(root block);
-  animation-range: 100vh 101vh;
+  height: var(--logo-height);
 }
 
-@keyframes navbar-logo-in {
-  from {
-    transform: scale(0);
-  }
+/*
+ * With reveal-logo-on-scroll, the logo is hidden until the page scrolls past a point (for pages
+ * whose hero already shows it). It's tucked behind a negative margin so "Jenkins" sits flush left,
+ * then slides and grows back in. Only margin, scale, and opacity change, so it's never stretched.
+ */
+.navbar-brand img {
+  transition:
+    margin-left 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s ease;
+}
 
-  to {
-    transform: scale(1);
-    translate: 0;
-    opacity: 1;
-    margin-left: 0;
+.navbar--logo-hidden .navbar-brand img {
+  margin-left: calc(-1 * (var(--logo-width) + var(--logo-gap)));
+  scale: 0.5;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-brand img {
+    transition: opacity 0.2s ease;
   }
 }
 
@@ -129,7 +143,7 @@
   color: var(--jio-navbar-color);
   font-family: inherit;
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
   outline: none;
@@ -151,6 +165,7 @@
   transition: 0.2s ease;
 }
 
+.navbar-links a[aria-current="page"]::before,
 .navbar-links a:hover::before,
 .navbar-links button:hover::before,
 .navbar-links a:focus-visible::before,

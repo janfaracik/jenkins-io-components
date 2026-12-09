@@ -1,9 +1,6 @@
 /*
- * The footer is a rounded, inset pane. Pages can restyle it with:
- *   --jio-footer-background  pane colour
- *   --jio-footer-inset       gap between the pane and the page edge
- *   --jio-footer-radius      corner radius
- * Text follows the page's --color and --color--secondary, and the border its --jenkins-border.
+ * The footer sits straight on the page background.
+ * Text follows the page's --color and --color--secondary, and dividers its --jenkins-border.
  */
 :host {
   --jio-footer-color: var(--color, CanvasText);
@@ -11,7 +8,6 @@
   --jio-footer-border: var(--jenkins-border, 1px solid color-mix(in srgb, currentColor 10%, transparent));
 
   display: block;
-  padding: var(--jio-footer-inset, 0.3125rem);
 }
 
 * {
@@ -19,23 +15,9 @@
 }
 
 footer {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--jio-footer-radius, 0.6875rem);
-  background: var(--jio-footer-background, color-mix(in srgb, var(--jio-footer-color) 2%, var(--background, Canvas)));
   color: var(--jio-footer-color);
   font-size: 0.9375rem;
   line-height: 1.66;
-}
-
-/* Border drawn over the pane's contents, matching the page's panes */
-footer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: var(--jio-footer-border);
-  border-radius: inherit;
-  pointer-events: none;
 }
 
 .inner {

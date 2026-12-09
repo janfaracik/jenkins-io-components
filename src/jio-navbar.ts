@@ -1,5 +1,5 @@
 import {LitElement, html, nothing, TemplateResult} from 'lit';
-import {customElement, property, query} from 'lit/decorators.js';
+import {customElement, property, query, state} from 'lit/decorators.js';
 import {msg, localized} from '@lit/localize';
 
 import './jio-locale';
@@ -46,6 +46,41 @@ export class Navbar extends LitElement {
   locationPathname: string = location.pathname;
 
   /**
+   * Hide the logo until the page scrolls, for pages whose hero already shows it
+   */
+  @property({type: Boolean})
+  revealLogoOnScroll: Boolean = false;
+
+  /**
+   * Leave the header see-through at the top of the page, fading its backdrop in as the page
+   * scrolls, for pages whose hero sits behind it. Otherwise the backdrop always shows.
+   */
+  @property({type: Boolean})
+  transparentAtTop: Boolean = false;
+
+  /**
+   * Whether the page has scrolled far enough to show the logo, with revealLogoOnScroll
+   */
+  @state()
+  private logoRevealed = false;
+
+  private onScroll = () => {
+    // Show the logo once the page is about half a screen down, by which point the hero's is leaving
+    this.logoRevealed = window.scrollY > window.innerHeight / 2;
+  };
+
+  override connectedCallback() {
+    super.connectedCallback();
+    window.addEventListener('scroll', this.onScroll, {passive: true});
+    this.onScroll();
+  }
+
+  override disconnectedCallback() {
+    window.removeEventListener('scroll', this.onScroll);
+    super.disconnectedCallback();
+  }
+
+  /**
    * Header theme (light/dark/auto). Colours follow the page's --color and --background.
    */
   @property()
@@ -66,7 +101,8 @@ export class Navbar extends LitElement {
     const home = relOrAbsoluteLink('/', this.property, '').href;
 
     return html`
-      <nav class="navbar" data-theme=${this.theme}>
+      <nav class="navbar ${this.revealLogoOnScroll && !this.logoRevealed ? 'navbar--logo-hidden' : ''} ${this.transparentAtTop ? 'navbar--transparent-at-top' : ''}" data-theme=${this.theme}>
+        <div class="navbar-backdrop" aria-hidden="true"></div>
         <span class="navbar-brand">
           <slot name="brand">
             <a href=${home}>
@@ -94,7 +130,10 @@ export class Navbar extends LitElement {
   }
 
   renderLink(item: NavbarItemLink) {
-    const {isActive, href} = relOrAbsoluteLink(item.link, this.property, this.locationPathname);
+    const {href} = relOrAbsoluteLink(item.link, this.property, this.locationPathname);
+    // Links on this site come back relative. Each one is a section, so it's current anywhere inside
+    // it: Docs on /doc/book/…, Blog on a post, and Plugins anywhere on the plugins site.
+    const isActive = href.startsWith('/') && this.locationPathname.startsWith(new URL(href, 'https://x').pathname);
     return html`<a
       href=${href}
       title=${item.title ?? nothing}
