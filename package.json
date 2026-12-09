@@ -17,6 +17,7 @@
     "postinstall": "npx playwright install # TODO: use the one installed in agent (cc Damien)",
     "build": "rollup -c && npm run build-storybook",
     "build:watch": "rollup -c --watch",
+    "serve:build": "node bin/serve-build.mjs",
     "clean": "rimraf build jio-*.{d.ts,d.ts.map,js,js.map} test/jio-*.{d.ts,d.ts.map,js,js.map} test/jio-*_test.{d.ts,d.ts.map,js,js.map} shared-styles.{d.ts,d.ts.map,js,js.map}",
     "lint": "npm run lint-eslint-ci && npm run lint-stylelint-ci",
     "lint-eslint-ci": "npx eslint --format checkstyle . | tee -a eslint-results.json",
