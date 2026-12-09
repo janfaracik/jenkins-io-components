@@ -180,6 +180,61 @@
   outline-offset: 2px;
 }
 
+/* On wide screens the menu is just the row of links */
+.navbar-menu {
+  display: contents;
+}
+
+.navbar-menu-toggle {
+  display: none !important;
+}
+
+/*
+ * On narrow screens the links fold into a menu button, and open as a panel under the header.
+ * The panel matches the header's backdrop.
+ */
+@media (max-width: 720px) {
+  .navbar-menu-toggle {
+    display: flex !important;
+    aspect-ratio: 1;
+    padding-inline: 0 !important;
+    font-size: 1.25rem !important;
+  }
+
+  .navbar-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 0;
+    width: 100vw;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.5rem 1rem 1rem;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    background: color-mix(in srgb, var(--jio-navbar-background) 90%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--jio-navbar-color) 10%, transparent);
+  }
+
+  .navbar--menu-open .navbar-menu {
+    display: flex;
+  }
+
+  .navbar-menu a {
+    justify-content: flex-start;
+    height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  /* Keep the header's own backdrop up while the menu is open, even at the top of the page */
+  .navbar--menu-open .navbar-backdrop {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 .navbar-search {
   --ionicon-stroke-width: 55px;
 

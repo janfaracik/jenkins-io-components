@@ -64,6 +64,19 @@ export class Navbar extends LitElement {
   @state()
   private logoRevealed = false;
 
+  /**
+   * Whether the links menu is open, on narrow screens where the links are folded away
+   */
+  @state()
+  private menuOpen = false;
+
+  private onKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && this.menuOpen) {
+      this.menuOpen = false;
+      this.renderRoot.querySelector<HTMLElement>('.navbar-menu-toggle')?.focus();
+    }
+  };
+
   private onScroll = () => {
     // Show the logo once the page is about half a screen down, by which point the hero's is leaving
     this.logoRevealed = window.scrollY > window.innerHeight / 2;
@@ -72,11 +85,13 @@ export class Navbar extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
     window.addEventListener('scroll', this.onScroll, {passive: true});
+    window.addEventListener('keydown', this.onKeydown);
     this.onScroll();
   }
 
   override disconnectedCallback() {
     window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('keydown', this.onKeydown);
     super.disconnectedCallback();
   }
 
@@ -101,7 +116,7 @@ export class Navbar extends LitElement {
     const home = relOrAbsoluteLink('/', this.property, '').href;
 
     return html`
-      <nav class="navbar ${this.revealLogoOnScroll && !this.logoRevealed ? 'navbar--logo-hidden' : ''} ${this.transparentAtTop ? 'navbar--transparent-at-top' : ''}" data-theme=${this.theme}>
+      <nav class="navbar ${this.revealLogoOnScroll && !this.logoRevealed ? 'navbar--logo-hidden' : ''} ${this.transparentAtTop ? 'navbar--transparent-at-top' : ''} ${this.menuOpen ? 'navbar--menu-open' : ''}" data-theme=${this.theme}>
         <div class="navbar-backdrop" aria-hidden="true"></div>
         <span class="navbar-brand">
           <slot name="brand">
@@ -112,8 +127,10 @@ export class Navbar extends LitElement {
           </slot>
         </span>
         <div class="navbar-links">
-          ${menuItems.map(item => this.renderLink(item))}
-          <slot name="rightMenuItems"></slot>
+          <div class="navbar-menu" id="navbar-menu" @click=${this._closeMenuOnLink}>
+            ${menuItems.map(item => this.renderLink(item))}
+            <slot name="rightMenuItems"></slot>
+          </div>
           ${this.showSearchBox ? html`
             <button
               type="button"
@@ -124,6 +141,15 @@ export class Navbar extends LitElement {
             </button>
             <jio-searchbox></jio-searchbox>
           ` : nothing}
+          <button
+            type="button"
+            class="navbar-menu-toggle"
+            aria-label=${msg('Menu')}
+            aria-controls="navbar-menu"
+            aria-expanded=${this.menuOpen ? 'true' : 'false'}
+            @click=${() => (this.menuOpen = !this.menuOpen)}>
+            <ion-icon name=${this.menuOpen ? 'close-outline' : 'menu-outline'} aria-hidden="true"></ion-icon>
+          </button>
         </div>
       </nav>
     `;
@@ -143,6 +169,12 @@ export class Navbar extends LitElement {
   /**
    * The search button opens the DocSearch dialog that jio-searchbox sets up
    */
+  private _closeMenuOnLink(event: Event) {
+    if ((event.target as HTMLElement).closest('a')) {
+      this.menuOpen = false;
+    }
+  }
+
   private _openSearch() {
     const button = this.searchbox?.renderRoot.querySelector<HTMLElement>('.DocSearch-Button');
     button?.click();
